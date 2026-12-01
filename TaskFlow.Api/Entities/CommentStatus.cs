@@ -2,8 +2,8 @@
 {
     public enum CommentStatus
     {
-        Resolved,
         Unresolved,
+        Resolved,
         Reacitvated
     }
 }

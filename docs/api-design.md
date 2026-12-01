@@ -24,7 +24,7 @@
 |------|-----|---------|---------|--------|-------------|
 | GET | /api/tasks/{taskId}/comments | List comments of a task | 200 | 401, 404 | Yes |
 | POST | /api/tasks/{taskId}/comments | Add comment | 201 + Location header | 400, 401, 403, 404 | No |
-| PATCH | /api/comments/{id}/resolve | Mark comment as resolved | 204 | 401, 403, 404 | Yes |
+| PATCH | /api/comments/{id}/status | Mark comment as resolved | 204 | 401, 403, 404 | Yes |
 
 ## Design decisions
 1. POST /api/projects/3/tasks returns 201 Created, with a Location header pointing to the new task (/api/tasks/{id}) and the created task in the body.
