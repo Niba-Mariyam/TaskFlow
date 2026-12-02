@@ -1,7 +1,9 @@
 //using TaskFlow.Api.Services;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using TaskFlow.Api.Data;
 using TaskFlow.Api.Handlers;
 using TaskFlow.Api.Services;
 
@@ -16,11 +18,18 @@ builder.Services.AddOpenApi(options =>
 {
     options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
 });
-builder.Services.AddSingleton<IProjectService, InMemoryProjectService>();
-builder.Services.AddSingleton<ITaskService, InMemoryTaskService>();
-builder.Services.AddSingleton<ICommentService,InMemoryCommentService>();
+//builder.Services.AddSingleton<IProjectService, InMemoryProjectService>();
+//builder.Services.AddSingleton<ITaskService, InMemoryTaskService>();
+//builder.Services.AddSingleton<ICommentService, InMemoryCommentService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ICommentService, CommentService>();
+
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddDbContext<AppDbContext>(options =>
+          options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();

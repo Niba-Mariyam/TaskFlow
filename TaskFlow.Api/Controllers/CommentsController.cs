@@ -15,21 +15,21 @@ namespace TaskFlow.Api.Controllers
         }
 
         [HttpGet("tasks/{taskId}/comments")]
-        public ActionResult<IEnumerable<CommentDto>> GetCommentsByTask(int taskId)
+        public async Task<ActionResult<IEnumerable<CommentDto>>> GetCommentsByTask(int taskId)
         {
-            var comments=_commentService.GetCommentsByTasks(taskId);
+            var comments=await _commentService.GetCommentsByTasksAsync(taskId);
            return comments == null ? NotFound() : Ok(comments);
         }
         [HttpPost("tasks/{taskId}/comments")]
-        public ActionResult<CommentDto> CreateComment(int taskId, CreateCommentDto dto)
+        public async Task<ActionResult<CommentDto>> CreateComment(int taskId, CreateCommentDto dto)
         {
-            var created = _commentService.CreateComment(taskId, dto);
+            var created =await _commentService.CreateCommentAsync(taskId, dto);
             return created == null ? NotFound() : CreatedAtAction(nameof(GetCommentsByTask), new{ taskId }, created);
         }
         [HttpPatch("comments/{id}/status")]
-        public IActionResult ResolveComment(int id,UpdateCommentStatusDto dto)
+        public async Task<IActionResult> ResolveComment(int id,UpdateCommentStatusDto dto)
         {
-            var status = _commentService.ResolveComment(id, dto);
+            var status =await _commentService.ResolveCommentAsync(id, dto);
             return status ? NoContent() : NotFound();
         }
     }

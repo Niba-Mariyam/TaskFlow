@@ -4,9 +4,9 @@ namespace TaskFlow.Api.Services
 {
     public interface ICommentService
     {
-        IEnumerable<CommentDto>? GetCommentsByTasks(int taskId);
-        CommentDto? CreateComment(int taskId,CreateCommentDto comment);
-        bool ResolveComment(int commentId,UpdateCommentStatusDto dto);
+        Task<IEnumerable<CommentDto>?> GetCommentsByTasksAsync(int taskId);
+        Task<CommentDto?> CreateCommentAsync(int taskId,CreateCommentDto comment);
+        Task<bool> ResolveCommentAsync(int commentId,UpdateCommentStatusDto dto);
 
     }
 }

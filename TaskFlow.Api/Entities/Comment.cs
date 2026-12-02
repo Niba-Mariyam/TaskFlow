@@ -9,6 +9,6 @@
         public int AuthorId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ModifiedAt { get; set; }
-
+        public TaskItem TaskItem { get; set; } = null!;
     }
 }

@@ -3,17 +3,17 @@ using TaskFlow.Api.Entities;
 
 namespace TaskFlow.Api.Services
 {
-    public class InMemoryTaskService : ITaskService
+    public class InMemoryTaskService //ITaskService
     {
         private readonly List<TaskItem> _tasks = new();
         private int _nextId = 1;
-        private readonly IProjectService _projectService;
+        //private readonly IProjectService _projectService;
         private readonly ILogger<InMemoryTaskService> _logger;
-        public InMemoryTaskService(IProjectService projectService, ILogger<InMemoryTaskService> logger)
-        {
-            _projectService = projectService;
-            _logger = logger;
-        }
+        //public InMemoryTaskService( projectService, ILogger<InMemoryTaskService> logger)
+        //{
+        //    //_projectService = projectService;
+        //    _logger = logger;
+        //}
         private static TaskDto ToDto(TaskItem t) => new TaskDto()
         {
             TaskId = t.TaskItemId,
@@ -27,11 +27,11 @@ namespace TaskFlow.Api.Services
         };
         public TaskDto? CreateTask(int projectId, CreateTaskDto dto)
         {
-            if (_projectService.GetProjectById(projectId) == null)
-            {
-                _logger.LogWarning("Cannot create task:project {ProjectId} not found", projectId);
-                return null;
-            }
+            //if (_projectService.GetProjectById(projectId) == null)
+            //{
+            //    _logger.LogWarning("Cannot create task:project {ProjectId} not found", projectId);
+            //    return null;
+            //}
             var created = new TaskItem()
             {
                 TaskItemId = _nextId++,
@@ -58,7 +58,7 @@ namespace TaskFlow.Api.Services
         public TaskDto? GetTaskById(int taskId)=> _tasks.Where(t=>t.TaskItemId== taskId).Select(ToDto).FirstOrDefault();
         public IEnumerable<TaskDto>? GetTasksByProject(int projectId) 
         {
-            if (_projectService.GetProjectById(projectId) == null) return null;
+            //if (_projectService.GetProjectById(projectId) == null) return null;
             return _tasks.Where(t => t.ProjectId == projectId).Select(ToDto).ToList();
         }  
 
