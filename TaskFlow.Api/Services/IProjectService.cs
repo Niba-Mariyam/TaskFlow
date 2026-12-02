@@ -4,10 +4,10 @@ namespace TaskFlow.Api.Services
 {
     public interface IProjectService
     {
-         IEnumerable<ProjectDto> GetAllProjects();
-         ProjectDto? GetProjectById(int id);
-         ProjectDto CreateProject(CreateProjectDto dto);
-         bool UpdateProject(int id,UpdateProjectDto dto);
-         bool DeleteProject(int id);
+         Task<IEnumerable<ProjectDto>> GetAllProjectsAsync();
+         Task<ProjectDto?> GetProjectByIdAsync(int id);
+         Task<ProjectDto> CreateProjectAsync(CreateProjectDto dto);
+         Task<bool> UpdateProjectAsync(int id,UpdateProjectDto dto);
+         Task<bool> DeleteProjectAsync(int id);
     }
 }

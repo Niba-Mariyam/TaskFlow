@@ -3,7 +3,7 @@ using TaskFlow.Api.Entities;
 
 namespace TaskFlow.Api.Services
 {
-    public class InMemoryProjectService: IProjectService
+    public class InMemoryProjectService //: IProjectService
     {
         private readonly List<Project> _projects = new ();
         private int _nextId = 1;

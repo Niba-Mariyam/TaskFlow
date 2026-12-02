@@ -5,12 +5,12 @@ namespace TaskFlow.Api.Services
 {
     public interface ITaskService
     {
-        IEnumerable<TaskDto> GetAllTasks();
-        IEnumerable<TaskDto>? GetTasksByProject(int projectId);
-        TaskDto? GetTaskById(int taskId);
-        TaskDto? CreateTask(int id,CreateTaskDto dto);
-        bool UpdateTask(int id,UpdateTaskDto dto);
-        bool UpdateTaskStatus(int id,UpdateTaskStatusDto status);
-        bool DeleteTask(int id);
+        Task<IEnumerable<TaskDto>> GetAllTasksAsync();
+        Task<IEnumerable<TaskDto>?> GetTasksByProjectAsync(int projectId);
+        Task<TaskDto?> GetTaskByIdAsync(int taskId);
+        Task<TaskDto?> CreateTaskAsync(int projectId, CreateTaskDto dto);
+        Task<bool> UpdateTaskAsync(int id,UpdateTaskDto dto);
+        Task<bool> UpdateTaskStatusAsync(int id,UpdateTaskStatusDto status);
+        Task<bool> DeleteTaskAsync(int id);
     }
 }

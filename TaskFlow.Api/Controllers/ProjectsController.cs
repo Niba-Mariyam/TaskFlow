@@ -12,30 +12,30 @@ namespace TaskFlow.Api.Controllers
         public ProjectsController(IProjectService projectService) => _projectService = projectService;
 
         [HttpGet]
-        public ActionResult<IEnumerable<ProjectDto>> GetAll() => Ok(_projectService.GetAllProjects());
+        public async Task<ActionResult<IEnumerable<ProjectDto>>> GetAll() => Ok(await _projectService.GetAllProjectsAsync());
         [HttpGet("{id}")]
-        public ActionResult<ProjectDto> GetProjectById(int id)
+        public async Task<ActionResult<ProjectDto>> GetProjectById(int id)
         {
-            var project= _projectService.GetProjectById(id);
+            var project= await _projectService.GetProjectByIdAsync(id);
             return project == null ? NotFound() : Ok(project);
         }
         [HttpPost]
-        public ActionResult<ProjectDto> CreateProject(CreateProjectDto project)
+        public async Task<ActionResult<ProjectDto>> CreateProject(CreateProjectDto project)
         {
-            var created = _projectService.CreateProject(project);
+            var created =await _projectService.CreateProjectAsync(project);
             return CreatedAtAction(nameof(GetProjectById), new { id = created.ProjectId }, created);
         }
         [HttpPut("{id}")]
-        public ActionResult UpdateProject(int id,UpdateProjectDto project)
+        public async Task<ActionResult> UpdateProject(int id,UpdateProjectDto project)
         {
-            bool updated=_projectService.UpdateProject(id,project);
+            bool updated=await _projectService.UpdateProjectAsync(id,project);
             return updated? NoContent():NotFound();
 
         }
         [HttpDelete("{id}")]
-        public ActionResult DeleteProject(int id) 
+        public async Task<ActionResult> DeleteProject(int id) 
         {
-            bool deleted=_projectService.DeleteProject(id);
+            bool deleted=await _projectService.DeleteProjectAsync(id);
             return deleted? NoContent():NotFound();
         }
 

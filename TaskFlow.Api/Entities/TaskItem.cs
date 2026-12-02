@@ -10,5 +10,7 @@
         public int? AssignedId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ModifiedAt { get; set; }
+        public Project Project { get; set; } = null!;
+        public List<Comment> Comments { get; set; } = new();
     }
 }

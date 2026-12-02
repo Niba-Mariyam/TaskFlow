@@ -3,7 +3,7 @@ using TaskFlow.Api.Entities;
 
 namespace TaskFlow.Api.Services
 {
-    public class InMemoryCommentService : ICommentService
+    public class InMemoryCommentService //: ICommentService
     {
         private readonly List<Comment> _comments = new();
         private readonly ITaskService _taskService;
@@ -26,11 +26,11 @@ namespace TaskFlow.Api.Services
         };
         public CommentDto? CreateComment(int taskId,CreateCommentDto comment)
         {
-            if (_taskService.GetTaskById(taskId) == null)
-            {
-                _logger.LogWarning("Cannot create comment:task {TaskId} not found", taskId);
-                return null;
-            }
+            //if (_taskService.GetTaskById(taskId) == null)
+            //{
+            //    _logger.LogWarning("Cannot create comment:task {TaskId} not found", taskId);
+            //    return null;
+            //}
             var created = new Comment
             {
                 CommentId = _nextId++,
@@ -45,7 +45,7 @@ namespace TaskFlow.Api.Services
 
         public IEnumerable<CommentDto>? GetCommentsByTasks(int taskId)
         {
-            if (_taskService.GetTaskById(taskId) == null) return null;
+            //if (_taskService.GetTaskById(taskId) == null) return null;
             return _comments.Where(c => c.TaskItemId == taskId).Select(ToDto).ToList();
         }
 
