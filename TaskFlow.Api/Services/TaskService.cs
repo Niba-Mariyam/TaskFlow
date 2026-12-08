@@ -22,8 +22,22 @@ namespace TaskFlow.Api.Services
             ProjectId=t.ProjectId,
             Status=t.Status,
             CreatedAt=t.CreatedAt,
-            ModifiedAt=t.ModifiedAt
+            ModifiedAt=t.ModifiedAt,
+            RowVersion=t.RowVersion
         };
+
+        public async Task<int?> CompleteAllTaskAsync(int projectId)
+        {
+            var projectExits = await _db.Projects.AnyAsync(p => p.ProjectId == projectId);
+            if (!projectExits) return null;
+
+            return await _db.TaskItems
+                .Where(t => t.ProjectId == projectId && t.Status != TaskItemStatus.Done)
+                .ExecuteUpdateAsync(s => s
+                .SetProperty(t => t.Status, TaskItemStatus.Done)
+                .SetProperty(t => t.ModifiedAt, DateTime.UtcNow));
+        }
+
         public async Task<TaskDto?> CreateTaskAsync(int projectId, CreateTaskDto dto)
         {
             var selectedProject = await _db.Projects.AnyAsync(p => p.ProjectId == projectId);
@@ -50,7 +64,9 @@ namespace TaskFlow.Api.Services
             var selectedTask = await _db.TaskItems.FirstOrDefaultAsync(t => t.TaskItemId == id);
             if (selectedTask != null)
             {
-                _db.TaskItems.Remove(selectedTask);
+                //_db.TaskItems.Remove(selectedTask);
+                selectedTask.IsDeleted= true;
+                selectedTask.ModifiedAt = DateTime.UtcNow;
                 await _db.SaveChangesAsync();
                 _logger.LogInformation("Task {TaskId} deleted", id);
                 return true;
@@ -71,29 +87,56 @@ namespace TaskFlow.Api.Services
             return selectedtask==null?null: ToDto(selectedtask);
         }
 
-        public async Task<IEnumerable<TaskDto>?> GetTasksByProjectAsync(int projectId)
+        public async Task<PagedResult<TaskDto>?> GetTasksByProjectAsync(int projectId,TaskItemStatus? status,int page,int pageSize)
         {
+            page = Math.Max(page, 1);
+            pageSize = Math.Clamp(pageSize, 1, 50);
+
             var selectedProject = await _db.Projects.AnyAsync(p => p.ProjectId == projectId);
             if(!selectedProject) return null;
 
-            var selectedTasks=await _db.TaskItems.AsNoTracking().Where(t=>t.ProjectId == projectId).ToListAsync();
-            return selectedTasks.Select(ToDto).ToList();
+            var query= _db.TaskItems.AsNoTracking().Where(t=>t.ProjectId == projectId);
+            if (status.HasValue)
+                query = query.Where(t => t.Status == status.Value);
+            int totalCount=await query.CountAsync();
+            var tasks=await query
+                .OrderBy(t=>t.TaskItemId)
+                .Skip((page-1)*pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            return new PagedResult<TaskDto>()
+            {
+                Items = tasks.Select(ToDto).ToList(),
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
         }
 
-        public async Task<bool> UpdateTaskAsync(int id, UpdateTaskDto dto)
+        public async Task<UpdateResult> UpdateTaskAsync(int id, UpdateTaskDto dto)
         {
             var selectedTask = await _db.TaskItems.FirstOrDefaultAsync(t => t.TaskItemId == id);
             if (selectedTask == null)
             {
                 _logger.LogWarning("Cannot update, task {TaskId} not found", id);
-                return false;
+                return UpdateResult.NotFound;
             }
+            _db.Entry(selectedTask).Property(t => t.RowVersion).OriginalValue = dto.RowVersion;
             selectedTask.TaskName = dto.TaskName;
             selectedTask.Description= dto.Description;
             selectedTask.ModifiedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-            _logger.LogInformation("task {TaskId} updated", id);
-            return true;
+            try 
+            { 
+                await _db.SaveChangesAsync();
+                _logger.LogInformation("task {TaskId} updated", id);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                 _logger.LogWarning("db update conflict occured");
+                return UpdateResult.Conflict;
+
+            }
+            return UpdateResult.Success;
         }
 
         public async Task<bool> UpdateTaskStatusAsync(int id, UpdateTaskStatusDto status)

@@ -25,11 +25,19 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 
+//ReportService holds only an immutable string and depends on no scoped services,
+//so a singleton is the better answer. It's cheaper and safe.
+//Scoped is needed only when the service depends on a scoped service,
+//like DbContext, or holds per-request state
+builder.Services.AddSingleton<IReportService,ReportService>();
+
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<AppDbContext>(options =>
-          options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+          options.UseSqlServer(
+              builder.Configuration.GetConnectionString("DefaultConnection"),
+              sql=>sql.EnableRetryOnFailure(maxRetryCount:3)));
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();

@@ -1,4 +1,6 @@
-﻿namespace TaskFlow.Api.Entities
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TaskFlow.Api.Entities
 {
     public class TaskItem
     {
@@ -12,5 +14,8 @@
         public DateTime? ModifiedAt { get; set; }
         public Project Project { get; set; } = null!;
         public List<Comment> Comments { get; set; } = new();
+        public bool IsDeleted { get; set; }
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = null!;
     }
 }

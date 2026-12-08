@@ -19,11 +19,23 @@ namespace TaskFlow.Api.Controllers
             var project= await _projectService.GetProjectByIdAsync(id);
             return project == null ? NotFound() : Ok(project);
         }
+        [HttpGet("summary")]
+        public async Task<ActionResult<IEnumerable<ProjectSummaryDto>>> GetProjectSummaries()
+        {
+            return Ok(await _projectService.GetProjectSummaryAsync());
+        }
         [HttpPost]
         public async Task<ActionResult<ProjectDto>> CreateProject(CreateProjectDto project)
         {
             var created =await _projectService.CreateProjectAsync(project);
             return CreatedAtAction(nameof(GetProjectById), new { id = created.ProjectId }, created);
+        }
+        [HttpPost("{sourceId}/merge/{targetId}")]
+        public async Task<IActionResult> MergeProjectAsync(int sourceId,int targetId)
+        {
+            if (sourceId == targetId) return BadRequest();
+            var result=await _projectService.MergeProjectsAsync(sourceId, targetId);
+            return result ? Ok() : NotFound();
         }
         [HttpPut("{id}")]
         public async Task<ActionResult> UpdateProject(int id,UpdateProjectDto project)
