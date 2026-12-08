@@ -3,6 +3,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using TaskFlow.Api;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Handlers;
 using TaskFlow.Api.Services;
@@ -38,6 +39,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
           options.UseSqlServer(
               builder.Configuration.GetConnectionString("DefaultConnection"),
               sql=>sql.EnableRetryOnFailure(maxRetryCount:3)));
+builder.Services.Configure<PaginationOptions>(
+    builder.Configuration.GetSection(PaginationOptions.SectionName));
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
