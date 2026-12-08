@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Entities;
@@ -9,10 +10,12 @@ namespace TaskFlow.Api.Services
     {
         private readonly AppDbContext _db;
         private readonly ILogger<TaskService> _logger;
-        public TaskService(AppDbContext db, ILogger<TaskService> logger)
+        private readonly PaginationOptions _paginationOptions;
+        public TaskService(AppDbContext db, ILogger<TaskService> logger,IOptions<PaginationOptions> paginationOptions)
         {
             _db = db;
             _logger = logger;
+            _paginationOptions = paginationOptions.Value;
         }
         private static TaskDto ToDto(TaskItem t) => new TaskDto()
         {
@@ -90,7 +93,7 @@ namespace TaskFlow.Api.Services
         public async Task<PagedResult<TaskDto>?> GetTasksByProjectAsync(int projectId,TaskItemStatus? status,int page,int pageSize)
         {
             page = Math.Max(page, 1);
-            pageSize = Math.Clamp(pageSize, 1, 50);
+            pageSize = Math.Clamp(pageSize, 1, _paginationOptions.MaxPageSize);
 
             var selectedProject = await _db.Projects.AnyAsync(p => p.ProjectId == projectId);
             if(!selectedProject) return null;
