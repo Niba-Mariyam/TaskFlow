@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using TaskFlow.Api.Entities;
 
 namespace TaskFlow.Api.Data
@@ -10,5 +11,20 @@ namespace TaskFlow.Api.Data
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<TaskItem> TaskItems => Set<TaskItem>();
         public DbSet<Comment> Comments=> Set<Comment>();
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<TaskItem>().HasQueryFilter(t => !t.IsDeleted);
+            modelBuilder.Entity<Comment>().HasQueryFilter(c=>!c.TaskItem.IsDeleted);
+            modelBuilder.Entity<Project>().HasData(
+                new Project
+                {
+                    ProjectId = 9999,
+                    ProjectName = "Sample Project(seeded)",
+                    Description = "Inserted by a migration",
+                    CreatedAt = new DateTime(2026, 1, 1)
+                });
+
+        }
     }
 }

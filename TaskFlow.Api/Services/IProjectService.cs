@@ -9,5 +9,7 @@ namespace TaskFlow.Api.Services
          Task<ProjectDto> CreateProjectAsync(CreateProjectDto dto);
          Task<bool> UpdateProjectAsync(int id,UpdateProjectDto dto);
          Task<bool> DeleteProjectAsync(int id);
+        Task<IEnumerable<ProjectSummaryDto>> GetProjectSummaryAsync();
+        Task<bool> MergeProjectsAsync(int sourceId, int TargetId);
     }
 }

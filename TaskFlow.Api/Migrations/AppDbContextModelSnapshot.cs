@@ -80,6 +80,15 @@ namespace TaskFlow.Api.Migrations
                     b.HasKey("ProjectId");
 
                     b.ToTable("Projects");
+
+                    b.HasData(
+                        new
+                        {
+                            ProjectId = 9999,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Inserted by a migration",
+                            ProjectName = "Sample Project(seeded)"
+                        });
                 });
 
             modelBuilder.Entity("TaskFlow.Api.Entities.TaskItem", b =>
@@ -99,11 +108,20 @@ namespace TaskFlow.Api.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -133,7 +151,7 @@ namespace TaskFlow.Api.Migrations
             modelBuilder.Entity("TaskFlow.Api.Entities.TaskItem", b =>
                 {
                     b.HasOne("TaskFlow.Api.Entities.Project", "Project")
-                        .WithMany("Items")
+                        .WithMany("TaskItems")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -143,7 +161,7 @@ namespace TaskFlow.Api.Migrations
 
             modelBuilder.Entity("TaskFlow.Api.Entities.Project", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("TaskItems");
                 });
 
             modelBuilder.Entity("TaskFlow.Api.Entities.TaskItem", b =>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.DTOs;
+using TaskFlow.Api.Entities;
 using TaskFlow.Api.Services;
 
 namespace TaskFlow.Api.Controllers
@@ -14,9 +15,9 @@ namespace TaskFlow.Api.Controllers
         [HttpGet("tasks")]
         public async Task<ActionResult<IEnumerable<TaskDto>>> GetAllTasks()=> Ok(await _taskService.GetAllTasksAsync());
         [HttpGet("projects/{projectId}/tasks")]
-        public async Task<ActionResult<IEnumerable<TaskDto>>> GetTasksByProject(int projectId)
+        public async Task<ActionResult<PagedResult<TaskDto>>> GetTasksByProject(int projectId, [FromQuery] TaskItemStatus? status, [FromQuery]int page=1, [FromQuery]int pageSize=10)
         {
-            var task = await _taskService.GetTasksByProjectAsync(projectId);
+            var task = await _taskService.GetTasksByProjectAsync(projectId,status,page,pageSize);
             return task == null ? NotFound() : Ok(task);
         }
         [HttpGet("tasks/{id}")]
@@ -34,14 +35,23 @@ namespace TaskFlow.Api.Controllers
         [HttpPut("tasks/{id}")]
         public async Task<IActionResult> UpdateTask(int id,UpdateTaskDto dto)
         {
-            var updated =await _taskService.UpdateTaskAsync(id, dto);
-            return updated ? NoContent() : NotFound();
+            var result =await _taskService.UpdateTaskAsync(id, dto);
+            if (result == UpdateResult.NotFound) return NotFound();
+            if (result == UpdateResult.Conflict)
+                return Problem(statusCode: 409, title: "Conflict", detail: "The task was changed by someone else.Reload and try again");
+            return NoContent();
         }
         [HttpPatch("tasks/{id}/status")]
         public async Task<IActionResult> UpdateTaskStatus(int id,UpdateTaskStatusDto dto)
         {
             var updated =await _taskService.UpdateTaskStatusAsync(id,dto);
             return updated? NoContent() : NotFound();
+        }
+        [HttpPatch("projects/{projectId}/tasks/complete")]
+        public async Task<ActionResult> CompleteAllTask(int projectId)
+        {
+            var result=await _taskService.CompleteAllTaskAsync(projectId);
+            return result == null ? NotFound() : Ok(new {UpdatedCount=result});
         }
         [HttpDelete("tasks/{id}")]
         public async Task<IActionResult> DeleteTask(int id)
