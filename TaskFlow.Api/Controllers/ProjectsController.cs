@@ -50,6 +50,13 @@ namespace TaskFlow.Api.Controllers
             bool deleted=await _projectService.DeleteProjectAsync(id);
             return deleted? NoContent():NotFound();
         }
+        [HttpGet("{id}/details")]
+        public async Task<ActionResult<ProjectDetailsDto>> GetDetails(int id)
+        {
+            var result = await _projectService.GetProjectDetailsAsync(id);
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
 
     }
 }

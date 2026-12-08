@@ -11,5 +11,6 @@ namespace TaskFlow.Api.Services
          Task<bool> DeleteProjectAsync(int id);
         Task<IEnumerable<ProjectSummaryDto>> GetProjectSummaryAsync();
         Task<bool> MergeProjectsAsync(int sourceId, int TargetId);
+        Task<ProjectDetailsDto> GetProjectDetailsAsync(int id);
     }
 }

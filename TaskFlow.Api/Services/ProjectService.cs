@@ -57,6 +57,41 @@ namespace TaskFlow.Api.Services
             return project == null ? null : ToDto(project);
         }
 
+        public async Task<ProjectDetailsDto> GetProjectDetailsAsync(int id)
+        {
+            var project = await _db.Projects
+                .AsNoTracking()
+                .Include(p => p.TaskItems)
+                .ThenInclude(t => t.Comments)
+                .FirstOrDefaultAsync(p => p.ProjectId == id);
+            if (project == null)
+            {
+                _logger.LogWarning("Project {ProjectId} not found", id);
+                return null;
+            }
+
+            return new ProjectDetailsDto
+            {
+                ProjectId = project.ProjectId,
+                ProjectName = project.ProjectName,
+                Description = project.Description,
+                CreatedAt = project.CreatedAt,
+                Tasks = project.TaskItems.Select(t => new TaskWithCommentsDto
+                {
+                    TaskItemId = t.TaskItemId,
+                    TaskName = t.TaskName,
+                    Status = t.Status,
+                    Comments = t.Comments.Select(c => new CommentDto
+                    {
+                        CommentId = c.CommentId,
+                        CommentTitle = c.CommentTitle,
+                        Status = c.CommentStatus
+
+                    }).ToList()
+                }).ToList()
+            };
+        }
+
         public async Task<IEnumerable<ProjectSummaryDto>> GetProjectSummaryAsync()
         {
             //N+1 problem
