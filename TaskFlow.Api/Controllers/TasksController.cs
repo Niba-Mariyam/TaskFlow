@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Entities;
 using TaskFlow.Api.Services;
@@ -66,5 +67,17 @@ namespace TaskFlow.Api.Controllers
         //{
         //    throw new Exception("Test exception from task flow ");
         //}
+        [HttpPost("tasks/{taskId}/labels")]
+        public async Task<ActionResult<IEnumerable<LabelDto>>> AddLabels(int taskId,AddLabelDto dto)
+        {
+            var result=await _taskService.AddLabelAsync(taskId,dto);
+            return result == null ? NotFound() : Ok(result);
+        }
+        [HttpGet("tasks/{taskId}/labels")]
+        public async Task<ActionResult<IEnumerable<LabelDto>>> GetLabels(int taskId)
+        {
+            var result = await _taskService.GetLabelAsync(taskId);
+            return result == null ? NotFound() : Ok(result);
+        }
     }
 }

@@ -70,5 +70,11 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+var group = app.MapGroup("api/minimal/projects").WithTags("Projects (Minimal)");
 
+group.MapGet("/{id:int}", async (int id, IProjectService projectService) =>
+{
+    var project =await  projectService.GetProjectByIdAsync(id);
+    return project is null ? Results.NotFound() : Results.Ok(project);
+});
 app.Run();
