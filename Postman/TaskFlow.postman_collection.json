@@ -36,12 +36,13 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/projects",
+          "raw": "{{baseUrl}}/api/v1/projects",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "projects"
           ]
         }
@@ -79,12 +80,13 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+          "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "projects",
             "{{projectId}}"
           ]
@@ -114,12 +116,13 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/projects/{{projectId}}/tasks?page=2&pageSize=10",
+          "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/tasks?page=2&pageSize=10",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "projects",
             "{{projectId}}",
             "tasks"
@@ -167,12 +170,13 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/projects/{{projectId}}/tasks",
+          "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/tasks",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "projects",
             "{{projectId}}",
             "tasks"
@@ -209,12 +213,13 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+          "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/status",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "tasks",
             "{{taskId}}",
             "status"
@@ -242,14 +247,48 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+          "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
+            "v1",
             "projects",
             "{{projectId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Projects v2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "  "
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "projects"
           ]
         }
       },
