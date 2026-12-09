@@ -11,6 +11,7 @@ namespace TaskFlow.Api.Data
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<TaskItem> TaskItems => Set<TaskItem>();
         public DbSet<Comment> Comments=> Set<Comment>();
+        public DbSet<Label> Labels => Set<Label>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -22,6 +22,21 @@ namespace TaskFlow.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("LabelTaskItem", b =>
+                {
+                    b.Property<int>("LabelsLabelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskItemsTaskItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LabelsLabelId", "TaskItemsTaskItemId");
+
+                    b.HasIndex("TaskItemsTaskItemId");
+
+                    b.ToTable("TaskItemLabels", (string)null);
+                });
+
             modelBuilder.Entity("TaskFlow.Api.Entities.Comment", b =>
                 {
                     b.Property<int>("CommentId")
@@ -55,6 +70,27 @@ namespace TaskFlow.Api.Migrations
                     b.HasIndex("TaskItemId");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("TaskFlow.Api.Entities.Label", b =>
+                {
+                    b.Property<int>("LabelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LabelId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("LabelId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Labels");
                 });
 
             modelBuilder.Entity("TaskFlow.Api.Entities.Project", b =>
@@ -140,6 +176,21 @@ namespace TaskFlow.Api.Migrations
                     b.HasIndex("ProjectId", "Status");
 
                     b.ToTable("TaskItems");
+                });
+
+            modelBuilder.Entity("LabelTaskItem", b =>
+                {
+                    b.HasOne("TaskFlow.Api.Entities.Label", null)
+                        .WithMany()
+                        .HasForeignKey("LabelsLabelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TaskFlow.Api.Entities.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskItemsTaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TaskFlow.Api.Entities.Comment", b =>

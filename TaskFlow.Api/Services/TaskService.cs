@@ -29,6 +29,24 @@ namespace TaskFlow.Api.Services
             RowVersion=t.RowVersion
         };
 
+        public async Task<IEnumerable<LabelDto>?> AddLabelAsync(int taskId, AddLabelDto dto)
+        {
+           var task=await _db.TaskItems
+                .Include(t=>t.Labels)
+                .FirstOrDefaultAsync(t=>t.TaskItemId==taskId);//eager loading
+            if (task == null) return null;
+
+            var name = dto.Name.Trim();
+            var label = await _db.Labels.FirstOrDefaultAsync(l => l.Name == name) ??
+                     new Label { Name = name };
+
+            if (!task.Labels.Any(l => l.Name == name))
+                task.Labels.Add(label);
+
+            await _db.SaveChangesAsync();
+            return task.Labels.Select(l => new LabelDto { LabelId = l.LabelId, Name = l.Name }).ToList();
+        }
+
         public async Task<int?> CompleteAllTaskAsync(int projectId)
         {
             var projectExits = await _db.Projects.AnyAsync(p => p.ProjectId == projectId);
@@ -82,6 +100,16 @@ namespace TaskFlow.Api.Services
         {
             var tasks= await _db.TaskItems.AsNoTracking().ToListAsync();
             return tasks.Select(ToDto).ToList();
+        }
+
+        public async Task<IEnumerable<LabelDto>?> GetLabelAsync(int taskId)
+        {
+            var task=await _db.TaskItems.FirstOrDefaultAsync(t=>t.TaskItemId== taskId);
+            if (task == null) return null;
+
+            await _db.Entry(task).Collection(t => t.Labels).LoadAsync();//explicit loading
+
+            return task.Labels.Select(l=>new LabelDto { LabelId=l.LabelId,Name=l.Name});
         }
 
         public async Task<TaskDto?> GetTaskByIdAsync(int taskId)

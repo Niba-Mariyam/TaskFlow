@@ -16,5 +16,6 @@ namespace TaskFlow.Api.Entities
         public List<Comment> Comments { get; set; } = new();
         public bool IsDeleted { get; set; }
         public byte[] RowVersion { get; set; } = null!;
+        public List<Label> Labels { get; set; } = new();
     }
 }

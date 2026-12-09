@@ -13,5 +13,7 @@ namespace TaskFlow.Api.Services
         Task<bool> UpdateTaskStatusAsync(int id,UpdateTaskStatusDto status);
         Task<bool> DeleteTaskAsync(int id);
         Task<int?> CompleteAllTaskAsync(int projectId);
+        Task<IEnumerable<LabelDto>?> AddLabelAsync(int taskId, AddLabelDto dto);
+        Task<IEnumerable<LabelDto>?> GetLabelAsync(int taskId);
     }
 }
