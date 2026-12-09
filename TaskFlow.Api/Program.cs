@@ -1,5 +1,6 @@
 //using TaskFlow.Api.Services;
 
+using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
@@ -41,6 +42,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
               sql=>sql.EnableRetryOnFailure(maxRetryCount:3)));
 builder.Services.Configure<PaginationOptions>(
     builder.Configuration.GetSection(PaginationOptions.SectionName));
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+}).AddMvc();
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();

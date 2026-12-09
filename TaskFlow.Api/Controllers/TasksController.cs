@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Entities;
 using TaskFlow.Api.Services;
@@ -6,7 +7,8 @@ using TaskFlow.Api.Services;
 namespace TaskFlow.Api.Controllers
 {
     [ApiController]
-    [Route("api/")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}")]
     public class TasksController:ControllerBase
     {
         private readonly ITaskService _taskService;

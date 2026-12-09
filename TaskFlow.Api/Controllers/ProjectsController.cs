@@ -1,17 +1,21 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Services;
 
 namespace TaskFlow.Api.Controllers
 {
     [ApiController]
-    [Route("api/projects")]
+    [ApiVersion("1.0",Deprecated =true)]
+    [ApiVersion("2.0")]
+    [Route("api/v{version:apiVersion}/projects")]
     public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
         public ProjectsController(IProjectService projectService) => _projectService = projectService;
 
         [HttpGet]
+        [MapToApiVersion("1.0")]
         public async Task<ActionResult<IEnumerable<ProjectDto>>> GetAll() => Ok(await _projectService.GetAllProjectsAsync());
         [HttpGet("{id}")]
         public async Task<ActionResult<ProjectDto>> GetProjectById(int id)
@@ -19,8 +23,9 @@ namespace TaskFlow.Api.Controllers
             var project= await _projectService.GetProjectByIdAsync(id);
             return project == null ? NotFound() : Ok(project);
         }
-        [HttpGet("summary")]
-        public async Task<ActionResult<IEnumerable<ProjectSummaryDto>>> GetProjectSummaries()
+        [HttpGet]
+        [MapToApiVersion("2.0")]
+        public async Task<ActionResult<IEnumerable<ProjectSummaryDto>>> GetAllV2()
         {
             return Ok(await _projectService.GetProjectSummaryAsync());
         }
