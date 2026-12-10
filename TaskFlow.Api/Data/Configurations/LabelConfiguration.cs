@@ -14,6 +14,7 @@ namespace TaskFlow.Api.Data.Configurations
             builder.HasMany(l => l.TaskItems)
                     .WithMany(t => t.Labels)
                     .UsingEntity(j => j.ToTable("TaskItemLabels"));
+            builder.ToTable(t => t.HasCheckConstraint("CK_Labels_Name_NotEmpty", "[Name] <> ''"));
         }
     }
 }

@@ -90,7 +90,10 @@ namespace TaskFlow.Api.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Labels");
+                    b.ToTable("Labels", t =>
+                        {
+                            t.HasCheckConstraint("CK_Labels_Name_NotEmpty", "[Name] <> ''");
+                        });
                 });
 
             modelBuilder.Entity("TaskFlow.Api.Entities.Project", b =>
