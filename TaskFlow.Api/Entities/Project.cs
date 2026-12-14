@@ -8,5 +8,6 @@
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ModifiedAt { get; set; }
         public List<TaskItem> TaskItems { get; set; } = new();
+        public int OwnerId { get; set; }
     }
 }

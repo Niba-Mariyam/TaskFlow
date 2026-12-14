@@ -1,11 +1,14 @@
 //using TaskFlow.Api.Services;
 
 using Asp.Versioning;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using TaskFlow.Api;
 using TaskFlow.Api.Data;
+using TaskFlow.Api.Entities;
 using TaskFlow.Api.Handlers;
 using TaskFlow.Api.Services;
 
@@ -36,19 +39,42 @@ builder.Services.AddSingleton<IReportService,ReportService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
           options.UseSqlServer(
               builder.Configuration.GetConnectionString("DefaultConnection"),
               sql=>sql.EnableRetryOnFailure(maxRetryCount:3)));
+
+builder.Services.AddIdentityCore<AppUser>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.User.RequireUniqueEmail = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+})
+.AddRoles<IdentityRole<int>>()
+.AddEntityFrameworkStores<AppDbContext>();
+
 builder.Services.Configure<PaginationOptions>(
     builder.Configuration.GetSection(PaginationOptions.SectionName));
+
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
     options.AssumeDefaultVersionWhenUnspecified = true;
     options.ReportApiVersions = true;
 }).AddMvc();
+
 var app = builder.Build();
+using(var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole<int>>>();
+    foreach(var roleName in Enum.GetNames<UserRole>())
+    {
+        if(!await roleManager.RoleExistsAsync(roleName))
+            await roleManager.CreateAsync(new IdentityRole<int>(roleName));
+    }
+}
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
@@ -67,8 +93,6 @@ app.Use(async (context, next) =>
 });
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
 app.MapControllers();
 var group = app.MapGroup("api/minimal/projects").WithTags("Projects (Minimal)");
 
@@ -77,4 +101,4 @@ group.MapGet("/{id:int}", async (int id, IProjectService projectService) =>
     var project =await  projectService.GetProjectByIdAsync(id);
     return project is null ? Results.NotFound() : Results.Ok(project);
 });
-app.Run();
+
