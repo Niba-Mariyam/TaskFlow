@@ -1,4 +1,5 @@
-﻿using TaskFlow.Api.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using TaskFlow.Api.Entities;
 
 namespace TaskFlow.Api.DTOs
 {
@@ -10,5 +11,16 @@ namespace TaskFlow.Api.DTOs
         public CommentStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? ModifiedAt { get; set; }
+    }
+    public class CreateCommentDto
+    {
+        [Required, StringLength(100, MinimumLength = 3)]
+        public string CommentTitle { get; set; } = string.Empty;
+
+    }
+    public class UpdateCommentStatusDto
+    {
+        [EnumDataType(typeof(CommentStatus))]
+        public CommentStatus Status { get; set; }
     }
 }

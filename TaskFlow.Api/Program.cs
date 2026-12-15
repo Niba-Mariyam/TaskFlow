@@ -1,10 +1,13 @@
 //using TaskFlow.Api.Services;
 
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Security.Claims;
+using System.Text;
 using System.Text.Json.Serialization;
 using TaskFlow.Api;
 using TaskFlow.Api.Data;
@@ -54,6 +57,36 @@ builder.Services.AddIdentityCore<AppUser>(options =>
 .AddRoles<IdentityRole<int>>()
 .AddEntityFrameworkStores<AppDbContext>();
 
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
+    {
+        var jwt = jwtOptions.Value;
+
+        options.MapInboundClaims = false;   // keep claim names as they are: "role", "email", "sub"
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "email",   // User.Identity.Name will be the email
+            RoleClaimType = "role"     // [Authorize(Roles = "Admin")] reads the "role" claim
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<IAuthService,AuthService>(); 
+
 builder.Services.Configure<PaginationOptions>(
     builder.Configuration.GetSection(PaginationOptions.SectionName));
 
@@ -92,7 +125,8 @@ app.Use(async (context, next) =>
     Console.WriteLine($"<-{context.Response.StatusCode}");
 });
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 var group = app.MapGroup("api/minimal/projects").WithTags("Projects (Minimal)");
 
@@ -102,3 +136,4 @@ group.MapGet("/{id:int}", async (int id, IProjectService projectService) =>
     return project is null ? Results.NotFound() : Results.Ok(project);
 });
 
+app.Run();
