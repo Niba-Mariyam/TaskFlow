@@ -1,5 +1,7 @@
 ﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Services;
 
@@ -14,6 +16,18 @@ namespace TaskFlow.Api.Controllers
         public AuthController(IAuthService authService)
         {
             _authService = authService;
+        }
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult Me()
+        {
+            return Ok(new
+            {
+                Id = User.FindFirstValue("sub"),
+                Email = User.Identity?.Name,
+                Roles = User.FindAll("role").Select(c => c.Value)
+            });
+
         }
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)

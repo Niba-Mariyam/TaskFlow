@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.DTOs;
+using TaskFlow.Api.Entities;
 using TaskFlow.Api.Services;
 
 namespace TaskFlow.Api.Controllers
@@ -51,6 +52,7 @@ namespace TaskFlow.Api.Controllers
             return updated? NoContent():NotFound();
 
         }
+        [Authorize(Roles =nameof(UserRole.Admin))]
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteProject(int id) 
         {
