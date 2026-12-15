@@ -1,10 +1,12 @@
 ﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Services;
 
 namespace TaskFlow.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [ApiVersion("1.0",Deprecated =true)]
     [ApiVersion("2.0")]
